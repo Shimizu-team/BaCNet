@@ -78,10 +78,11 @@ def reference_leave_one_protein_out_split(
     by the training CLI. Training expects a preassigned ``split`` column.
 
     Unique protein groups are split first, so no group can occur in more than
-    one subset. Ten percent of groups are assigned to test, followed by ten
-    percent of the remaining groups to validation. Thus, the approximate group
-    ratio is 81% train, 9% validation, and 10% test. Both steps use
-    ``random_state=123`` by default, matching the original implementation.
+    one subset. ``test_size`` and ``validation_size`` are proportions of all
+    protein groups. Ten percent of all groups are assigned to test and ten
+    percent of all groups to validation by default, giving an approximate group
+    ratio of 80% train, 10% validation, and 10% test. Both steps use
+    ``random_state=123`` by default.
 
     Use ``protein_group_id`` for ``protein_column`` when multiple identifiers
     represent the same sequence; otherwise ``protein_id`` is used.
@@ -98,6 +99,8 @@ def reference_leave_one_protein_out_split(
 
     if not 0 < test_size < 1 or not 0 < validation_size < 1:
         raise ValueError("test_size and validation_size must each be between 0 and 1.")
+    if test_size + validation_size >= 1:
+        raise ValueError("test_size and validation_size must sum to less than 1.")
     group_column = protein_column or protein_group_column(links)
     if group_column not in links.columns:
         raise KeyError(f"Protein grouping column not found: {group_column}")
@@ -111,9 +114,10 @@ def reference_leave_one_protein_out_split(
         random_state=seed,
         shuffle=True,
     )
+    validation_fraction_of_remaining = validation_size / (1.0 - test_size)
     train_groups, validation_groups = train_test_split(
         remaining_groups,
-        test_size=validation_size,
+        test_size=validation_fraction_of_remaining,
         random_state=seed,
         shuffle=True,
     )

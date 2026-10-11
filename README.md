@@ -75,7 +75,7 @@ embedding environments.
 ### Run the automated tests
 
 The test suite spans two environments because RDKit is intentionally separated
-from the core BaCNet environment. Run the 14 core training, inference, and
+from the core BaCNet environment. Run the 16 core training, inference, and
 aggregation tests in `bacnet`:
 
 ```bash
@@ -101,7 +101,7 @@ conda run --no-capture-output -n morgan_fingerprint_env \
 ```
 
 Running unrestricted test discovery in `bacnet` alone will report import errors
-for the RDKit-dependent modules; use the two commands above to execute all 26
+for the RDKit-dependent modules; use the two commands above to execute all 28
 tests in their documented environments.
 
 ⸻
@@ -279,7 +279,7 @@ python src/search_drug.py \
 `search_drug.py` CLI arguments
 
 - `--model` (optional): Path to the trained model checkpoint (default: `models/checkpoint_ecoli.pt`).
-- `--ecdf` (optional): Path to the frozen ECDF reference file (default: `models/ecdf_bacnet_v1.npz`).
+- `--ecdf` (optional): Path to the frozen ECDF (based on *E. coli* held-out model) reference file (default: `models/ecdf_bacnet_v1.npz`).
 - `--protein` (required): Path to the target protein embedding file.
 - `--chemical` (required): Base path to the chemical vector files.
 - `--output` (optional): Directory to save per-protein screening CSV files (default: `outputs`; one file per protein, e.g. `{protein_name}_screening_score.csv`).
@@ -567,20 +567,20 @@ dependency conflicts between BaCNet training and embedding generation.
 When retained for provenance, `stitch_score` denotes the original STITCH
 `combined_score` divided by 1,000. It is not read by the training program.
 
-The dataset uses a **leave-one-protein-out** split. Unique protein groups are
-divided before interaction rows are selected: 10% of protein groups are first
-assigned to test, and then 10% of the remaining groups are assigned to
-validation. Both operations use seed 123, giving approximately 81% train, 9%
-validation, and 10% test by protein-group count. Interaction-row ratios can
-differ because proteins have different numbers of linked compounds.
+The dataset uses a **protein-held-out** split. Unique proteins were randomly
+partitioned into training, validation, and internal test sets at approximate
+proportions of 80%, 10%, and 10%, respectively, using random seed 123. All CPI
+records associated with the same protein were assigned to the corresponding
+subset, ensuring that no protein identifier was shared across the three
+subsets. Because individual proteins were associated with different numbers of
+compounds, the resulting CPI-record proportions were approximately 81%
+training, 9% validation, and 10% internal test.
 
 The supplied dataset is already split, so `train.py` never performs this
-operation. The reference implementation is retained as
-`reference_leave_one_protein_out_split()` in `src/training_data.py` for
-methodological transparency. The loader also rejects a supplied dataset if the
-same protein group appears across multiple splits. When different IDs represent
-the same amino-acid sequence, provide `protein_group_id`; otherwise
-`protein_id` is used as the grouping key.
+operation; the published split assignments are authoritative. The loader also
+rejects a supplied dataset if the same protein group appears across multiple
+splits. When different IDs represent the same amino-acid sequence, provide
+`protein_group_id`; otherwise `protein_id` is used as the grouping key.
 
 An empty schema example is provided at `examples/training/links_placeholder.csv`.
 After downloading the dataset from Zenodo, configure its local paths in
@@ -698,10 +698,7 @@ python src/aggregate_annalog_results.py \
 ```
 
 The reported workflow includes the first-generation medium/far runs and five
-second-generation branches. The first-generation near run and the
-`1st_medium_003` far branch were exploratory and are listed separately as
-not included in the Figure 4 analysis. Structural predictions are treated as a
-secondary prioritization aid, not as experimental evidence of binding.
+second-generation branches.
 
 ## Reproduce the Boltz-2 complex predictions
 

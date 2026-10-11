@@ -47,6 +47,28 @@ class TrainingDataTest(unittest.TestCase):
         self.assertTrue(groups["train"].isdisjoint(groups["test"]))
         self.assertTrue(groups["validation"].isdisjoint(groups["test"]))
 
+    def test_reference_leave_one_protein_out_uses_80_10_10_group_ratio(self):
+        links = pd.DataFrame(
+            {
+                "protein_id": [f"protein_{index:03d}" for index in range(100)],
+                "compound_id": [f"compound_{index:03d}" for index in range(100)],
+                "transformed_score": [0.5] * 100,
+            }
+        )
+        result = reference_leave_one_protein_out_split(links)
+        counts = result.groupby("split")["protein_id"].nunique().to_dict()
+        self.assertEqual(counts, {"test": 10, "train": 80, "validation": 10})
+
+    def test_reference_leave_one_protein_out_rejects_oversized_holdouts(self):
+        inputs = make_synthetic_inputs()
+        links = inputs.links.drop(columns="split")
+        with self.assertRaisesRegex(ValueError, "sum to less than 1"):
+            reference_leave_one_protein_out_split(
+                links,
+                test_size=0.60,
+                validation_size=0.40,
+            )
+
     def test_validation_rejects_protein_leakage(self):
         inputs = make_synthetic_inputs()
         inputs.links.loc[inputs.links["split"] == "test", "protein_id"] = inputs.links.iloc[0]["protein_id"]

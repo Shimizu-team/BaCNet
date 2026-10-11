@@ -24,17 +24,20 @@ Required links columns:
 - `transformed_score`: finite, already transformed regression target deposited on Zenodo
 - `split`: one of `train`, `validation`, or `test`
 
-The split strategy is leave-one-protein-out. Protein groups are assigned as a
-unit, so a protein group must never occur in more than one split. If different
+The split strategy is protein-held-out. Unique proteins were randomly
+partitioned into training, validation, and internal test sets at approximate
+proportions of 80%, 10%, and 10%, respectively, using random seed 123. All CPI
+records associated with the same protein were assigned to the corresponding
+subset, ensuring that no protein identifier was shared across the three
+subsets. Because individual proteins were associated with different numbers of
+compounds, the resulting CPI-record proportions were approximately 81%/9%/10%
+for training/validation/internal test.
+
+The supplied links files are already split, and their assignments are
+authoritative; the training CLI does not recreate the split. If different
 protein identifiers can represent the same amino-acid sequence, add a
 `protein_group_id` column containing the sequence-equivalence group. Otherwise,
 `protein_id` is used directly.
-
-For transparency, `reference_leave_one_protein_out_split()` in
-`src/training_data.py` records the original procedure: 10% of unique protein
-groups are assigned to test, then 10% of the remaining groups are assigned to
-validation, using seed 123 for both operations. This gives approximately
-81%/9%/10% train/validation/test by protein-group count.
 
 Embedding files must be PyTorch-serialized dictionaries with CPU-compatible
 values and the following dimensions:

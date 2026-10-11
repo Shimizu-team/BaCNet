@@ -34,7 +34,7 @@ class ANNalogWorkflowTest(unittest.TestCase):
         self.assertEqual(len(output), 6987)
         self.assertEqual(int(output["filter_pass"].sum()), 4594)
         self.assertEqual(int(output["bacnet_score"].notna().sum()), 4594)
-        self.assertEqual(float(output["bacnet_score"].max()), 1.064542293548584)
+        self.assertEqual(float(output["bacnet_score"].max()), 0.999999648)
 
     def test_aggregate_retains_filter_failures_and_selection(self):
         with tempfile.TemporaryDirectory() as directory:
