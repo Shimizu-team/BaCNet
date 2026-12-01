@@ -14,8 +14,14 @@ or perform tautomer standardization.
 
 ### Source data
 
-Use `BindingDB_All_202609_tsv.zip` as the input file. The analysis uses only
-records assigned to *Pseudomonas aeruginosa* by scientific name.
+Use the date-stamped `BindingDB_All_202609_tsv.zip` input used by the reported
+analysis. Date-stamped whole-database TSV releases are available from the
+[official BindingDB download page](https://www.bindingdb.org/rwd/bind/chemsearch/marvin/Download.jsp).
+For a permanently archived release, use the BindingDB collection linked from
+that page rather than silently substituting the current monthly release. Record
+the downloaded filename and provider checksum; the preparation manifest also
+records the local file's SHA-256 digest. The analysis uses only records assigned
+to *Pseudomonas aeruginosa* by scientific name.
 
 ### Record selection
 
@@ -63,7 +69,72 @@ python src/prepare_bindingdb.py \
 The command writes separate
 `pseudomonas_aeruginosa_ki.csv`,
 `pseudomonas_aeruginosa_kd.csv`, and
-`pseudomonas_aeruginosa_ic50.csv` files.
+`pseudomonas_aeruginosa_ic50.csv` files. It also writes:
+
+- `bindingdb_measurement_ledger.csv.gz`, one row per non-empty endpoint
+  measurement, including its stable measurement ID, source-row number,
+  eligibility or exclusion status, original compound identifiers, protein
+  sequence hash, and the BindingDB provenance fields `BindingDB
+  Reactant_set_id`, `Curation/DataSource`, `Article DOI`, `BindingDB Entry DOI`,
+  `PMID`, and `ChEMBL ID of Ligand`; and
+- `bindingdb_compound_mapping.csv`, mapping each retained original
+  InChIKey/SMILES key to a content-derived `BDBCANON-*` identifier and the
+  isomeric canonical SMILES used by this preparation run; and
+- `bindingdb_preparation_manifest.json`, containing the input SHA-256 digest,
+  settings, ordered processing stages, overall and endpoint-specific counts,
+  output hashes, and runtime versions.
+
+The endpoint-level CPI files retain semicolon-delimited sets of the measurement
+IDs, source rows, Reactant-set IDs, data sources, Article DOIs, BindingDB Entry
+DOIs, PMIDs, and ChEMBL ligand IDs contributing to each median observation.
+Empty literature or cross-database identifiers remain empty and are not treated
+as evidence of absence.
+
+### Measurement-source provenance after STITCH-pair exclusion
+
+The final CPI-level analysis can be traced back to the retained BindingDB
+measurement rows with `src/audit_bindingdb_provenance.py`. This is a separate
+step from construction of the BindingDB endpoint files above. It requires:
+
+1. the final CPI-level analysis input after excluding exact pre-existing
+   STITCH pairs;
+2. `bindingdb_measurement_ledger.csv.gz` from `prepare_bindingdb.py`, after an
+   exact-STITCH exclusion step has changed retained matching rows to
+   `excluded_exact_pair_in_S` and retained nonmatching rows to
+   `retained_no_exact_pair_in_S`;
+3. the original-to-standardized compound mapping used by the analysis.
+
+For example, the following command extracts ChEMBL provenance and also
+constructs the prespecified Ki sensitivity set without UniProt `P14756`:
+
+```bash
+python src/audit_bindingdb_provenance.py \
+  --analysis-input /path/to/analysis_input_after.csv.gz \
+  --measurement-ledger /path/to/bindingdb_measurement_ledger.csv.gz \
+  --compound-mapping /path/to/bindingdb_compound_mapping.csv \
+  --source ChEMBL \
+  --exclude-endpoint Ki \
+  --exclude-uniprot P14756 \
+  --output-dir outputs/bindingdb_chembl_provenance
+```
+
+The script writes:
+
+- `chembl_source_summary.csv`: endpoint-level denominators and counts;
+- `chembl_associated_cpi_records.csv`: one row per final CPI containing at
+  least one retained ChEMBL measurement;
+- `chembl_measurement_records.csv`: the retained ChEMBL measurement rows that
+  contributed to those CPI-level observations;
+- an optional Ki sensitivity CSV when `--exclude-uniprot` is supplied; and
+- `provenance_audit.json`: input hashes, parameters, linkage coverage, runtime
+  versions, and output paths.
+
+A CPI is classified as source-only, mixed-source, non-source, or unresolved.
+An unresolved source is never treated as evidence that the CPI is not present
+in the requested source. Replicate measurement rows are retained because the
+CPI-level observed affinity is calculated from those measurements. Compound
+mapping first uses the exact original InChIKey/SMILES key and uses an InChIKey
+fallback only when that InChIKey maps uniquely to one standardized compound.
 
 ## DrugBank
 

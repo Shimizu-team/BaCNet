@@ -339,7 +339,7 @@ input, script, or expected-output artifact for that result.
 | Figure 3, Figure 4c–e, and Supplementary Figures 9–10: Boltz-2 complex predictions | YAML inputs in `examples/structural_analysis/boltz2/inputs/figure3/` and `examples/structural_analysis/boltz2/inputs/figure4_figureS9_S10/` | `examples/structural_analysis/boltz2/run_boltz_predict.sh` | Boltz-2 2.1.1 settings and the figure-to-input map in `examples/structural_analysis/boltz2/README.md` |
 | Figure 4: ANNalog expansion, chemical filtering, selection, and BaCNet-score aggregation | `examples/annalog_workflow/run_manifest.csv`, `selection_manifest.csv`, and the filter and score tables under `examples/annalog_workflow/published_runs/` | `src/run_annalog_bacnet.py` for first-generation medium/far generation and ranking; `src/aggregate_annalog_results.py` for the reported two-generation aggregation | `configs/annalog_bacnet_example.yaml`; separate ANNalog, embedding, and BaCNet environments in `environments/`; reported settings and seeds in `run_manifest.csv` |
 | External 15-target benchmark | `examples/external_datasets/external_benchmark_targets.csv`; source dataset: Wong *et al.* (2022), [doi:10.15252/msb.202211081](https://doi.org/10.15252/msb.202211081) | No source-data transformation script; RpoB (`P0A8V2`) and RpoC (`P0A8T7`) are marked as excluded in the target list | Gene names, UniProt accessions, and inclusion status in `external_benchmark_targets.csv`; protein sequences can be retrieved using the listed UniProt accessions |
-| BindingDB quantitative-affinity comparison | `BindingDB_All_202609_tsv.zip`, obtained separately; construction criteria in `examples/external_datasets/README.md` | `src/prepare_bindingdb.py` | `environments/chemical_filters.yml`; reference UniProt canonical sequences were retrieved on 2026-09-23 |
+| BindingDB quantitative-affinity comparison and source provenance | `BindingDB_All_202609_tsv.zip`, obtained separately; construction and provenance criteria in `examples/external_datasets/README.md` | `src/prepare_bindingdb.py`; `src/audit_bindingdb_provenance.py` traces retained measurement sources after exact STITCH-pair exclusion | `environments/chemical_filters.yml`; reference UniProt canonical sequences were retrieved on 2026-09-23; provenance output includes input SHA-256 hashes |
 | DrugBank approved-compound screening library | DrugBank 5.1.12 XML obtained separately under an Academic License; construction criteria in `examples/external_datasets/README.md` | `src/prepare_drugbank.py` | `environments/chemical_filters.yml`; RDKit PAINS A/B/C catalogs |
 
 The training and ablation programs calculate SHA-256 checksums for supplied
@@ -554,7 +554,11 @@ affinity datasets and the DrugBank 5.1.12 approved-compound library are
 documented in `examples/external_datasets/README.md`. The source databases are
 not redistributed. `src/prepare_bindingdb.py` and `src/prepare_drugbank.py`
 reproduce the selection and canonicalization steps after the appropriately
-licensed source files have been obtained.
+licensed source files have been obtained. After construction of the final
+CPI-level BindingDB analysis table, `src/audit_bindingdb_provenance.py` links
+each CPI back to the retained measurement ledger and separates source-only,
+mixed-source, non-source, and unresolved provenance. The command can also
+reproduce a UniProt-exclusion sensitivity subset such as Ki without `P14756`.
 
 ## Train BaCNet
 
