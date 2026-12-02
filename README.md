@@ -334,7 +334,7 @@ input, script, or expected-output artifact for that result.
 | Reported result | Input data and identifiers | Script or implementation | Configuration and environment |
 | --- | --- | --- | --- |
 | Figure 1: BaCNet training and evaluation using the fixed protein-disjoint splits | Zenodo dataset ([10.5281/zenodo.24666917](https://doi.org/10.5281/zenodo.24666917)); schema and split contract in `examples/training/README.md` | `src/train.py`, `src/training.py`, `src/training_data.py`, and model definition in `src/model.py` | `configs/train_example.yaml`; `environments/bacnet.yml` |
-| Supplementary Table 6: baseline and five architecture-ablation models | Zenodo ablation split files; expected filenames, row counts, and SHA-256 digests in `examples/ablation/README.md` and `examples/ablation/data_files.sha256` | `src/ablation_models.py`, `src/train_ablation.py`, `src/training.py`, and `src/training_data.py` | `configs/ablation.yaml`; `environments/bacnet.yml`; model seed 123 |
+| Supplementary Table 30: baseline and five architecture-ablation models | Zenodo ablation split files; expected filenames, row counts, and SHA-256 digests in `examples/ablation/README.md` and `examples/ablation/data_files.sha256` | `src/ablation_models.py`, `src/train_ablation.py`, `src/training.py`, and `src/training_data.py` | `configs/ablation.yaml`; `environments/bacnet.yml`; model seed 123 |
 | Figures 2–3: BaCNet scoring of the mianserin–*E. coli* PBP1A case study | Mianserin SMILES in `examples/example_mols.csv`; PBP1A embedding in `examples/target_protein/PBP_ecoli.pt`; compound embeddings in `examples/chemical_library/` | `src/chemical_embedding.py`, `src/esm_embedding.py`, and `src/search_drug.py` | `models/checkpoint_ecoli.pt`; `models/ecdf_bacnet_v1.npz`; embedding environments in `environments/` |
 | Figure 3, Figure 4c–e, and Supplementary Figures 9–10: Boltz-2 complex predictions | YAML inputs in `examples/structural_analysis/boltz2/inputs/figure3/` and `examples/structural_analysis/boltz2/inputs/figure4_figureS9_S10/` | `examples/structural_analysis/boltz2/run_boltz_predict.sh` | Boltz-2 2.1.1 settings and the figure-to-input map in `examples/structural_analysis/boltz2/README.md` |
 | Figure 4: ANNalog expansion, chemical filtering, selection, and BaCNet-score aggregation | `examples/annalog_workflow/run_manifest.csv`, `selection_manifest.csv`, and the filter and score tables under `examples/annalog_workflow/published_runs/` | `src/run_annalog_bacnet.py` for first-generation medium/far generation and ranking; `src/aggregate_annalog_results.py` for the reported two-generation aggregation | `configs/annalog_bacnet_example.yaml`; separate ANNalog, embedding, and BaCNet environments in `environments/`; reported settings and seeds in `run_manifest.csv` |
@@ -381,7 +381,7 @@ bacnet/
 ├── examples/               # Example inputs and reported-workflow manifests
 │   ├── annalog_workflow/   # Figure 4 aggregation and traceability files
 │   ├── annalog_demo/       # Fixed 30-compound medium-run scoring demo
-│   ├── ablation/           # Supplementary Table 6 reproduction protocol
+│   ├── ablation/           # Supplementary Table 30 reproduction protocol
 │   ├── external_datasets/  # BindingDB and DrugBank construction procedures
 │   ├── structural_analysis/ # Boltz-2 inputs and documented prediction settings
 │   └── training/           # Training data schema and Zenodo dataset link
@@ -537,7 +537,7 @@ output is written to `data/BaCNet_dataset/embeddings/protein_esm2.pt`. Embedding
 generation is computationally intensive; use `--resume` to continue an
 interrupted compound-embedding run without discarding valid existing vectors.
 
-1. Training data were constructed from compound-protein interaction pairs obtained from STITCH (version 5.0). Data corresponding to ESKAPEE bacteria were extracted on the basis of taxonomy IDs (Supplementary Table 21). Protein identifiers were then mapped to the corresponding proteins in STRING (version 10.0).
+1. Training data were constructed from compound-protein interaction pairs obtained from STITCH (version 5.0). Data corresponding to ESKAPEE bacteria were extracted on the basis of taxonomy IDs (Supplementary Table 22). Protein identifiers were then mapped to the corresponding proteins in STRING (version 10.0).
 2. For each compound, canonical SMILES was generated using RDKit.
 3. Redundant records with duplicated sequence-compound pairs were removed.
 4. The STITCH `combined_score` was divided by 1,000 to obtain `stitch_score`.
@@ -623,7 +623,7 @@ python src/train.py --config configs/train_smoke.yaml --synthetic
 
 ## Reproduce the architecture-ablation study
 
-The baseline and all five alternative architectures from Supplementary Table 6
+The baseline and all five alternative architectures from Supplementary Table 30
 are implemented in `src/ablation_models.py`. The ablation program consumes the
 published train, validation, and test files directly.
 

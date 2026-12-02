@@ -1,7 +1,7 @@
 # Architecture-ablation study
 
 This workflow reproduces the BaCNet baseline and the five alternative
-architectures reported in Supplementary Table 6.
+architectures reported in Supplementary Table 30.
 
 ## Data contract
 
