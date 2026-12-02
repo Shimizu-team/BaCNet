@@ -303,7 +303,7 @@ dependencies:
   - sacremoses=0.0.53
   - safetensors=0.4.0
   - scikit-learn=0.24.2
-  - scipy=1.11.3
+  - scipy=1.13.0
   - seaborn=0.13.0
   - seaborn-base=0.13.0
   - send2trash=1.8.2

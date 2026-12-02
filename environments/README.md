@@ -8,6 +8,10 @@ training, inference, and the architecture-ablation study.
 The other YAML files are required only when regenerating the corresponding
 embeddings or ANNalog compounds.
 
+The public environment definitions that include SciPy consistently pin
+SciPy 1.13.0, the version used for label transformation. The repository does
+not include the separate post hoc statistical-analysis workflow.
+
 `bacnet.yml` does not include RDKit. Use `chemical_filters.yml` for standalone
 RDKit-dependent dataset preparation, including the BindingDB and DrugBank
 scripts. The executable ANNalog workflow uses the RDKit installation in the
